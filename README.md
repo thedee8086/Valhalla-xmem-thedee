@@ -44,6 +44,15 @@ twice the real one. The card ran 90-100% during play with 21-23 GB of its
 lazy-L2 writeback patch is inert on this card; see the field-report issue
 and PR #6.
 
+Pacing, from the title's own 5-second telemetry over identical scripted
+routes (five builds, two to three warm runs each): stock driver builds show
+periodic pacing alternations (66-75 per ~170 windows, worst 5-second window
+179-246 ms); rebuilding the drivers with `-O3 -march=native` removes them
+(0 per ~204 windows in every warm run, worst 99-114 ms). Medians are equal by
+construction — the title's limiter caps them — so the signal is in the tails.
+The lazy-L2 gate makes no difference to it (see PR #6's numbers: within noise
+in capped free roam).
+
 Video (free roam with the stats overlay): https://www.redgifs.com/watch/pleasanteasyhornet
 
 The upstream repository carries separate measurements from an RX 9070 XT
@@ -116,6 +125,9 @@ into `VALHALLA_HOME/dlls/`:
 | `VICTORY_MOUSE_SENS=1.0` | mouse sensitivity (1.0: 0.065° a pixel) |
 | `CONSOLE=series-s` | Series S profile |
 
+Building the drivers with `-Dc_args=-O3 -march=native` (mesa and vkd3d-proton,
+local builds only) is what removes the pacing alternations above.
+
 ## Known issues
 
 - **Flickering:** some textures and surfaces still flicker. It is much less without frame generation, and in
@@ -124,7 +136,17 @@ into `VALHALLA_HOME/dlls/`:
   other forks have the same issue.
 - **Missing parts of signs and billboards:** the title creates some graphics and compute pipelines through two
   console methods (0x1c8, 0x218) that VIctory does not implement yet, and goes without them. xmem's experimental
-  translation of them (`VICTORY_NATIVE_GRAPHICS`, `VICTORY_NATIVE_COMPUTE`) is not ready: with it, faces break.
+  translation of them (`VICTORY_NATIVE_GRAPHICS`, `VICTORY_NATIVE_COMPUTE`) is not
+  ready: with it, faces break. A title-screen dump quantifies the gap upstream
+  (lobomfz/VIctory-xmem#74): 72% of the graphics requests are NGG merged-stage
+  primitive shaders; content that needs them falls back to bare quads.
+- The title locks itself to 30 frames a real one in the world (its console setting).
+  `VICTORY_FRAME_INTERVAL_MS=0` does not lift that lock, and the simulation's step
+  is tied to the cap: taking the cap off breaks physics. Do not chase higher rates
+  that way.
+- Ultrawide panels: the title has only 16:9 modes and draws its own letterbox
+  inside a wider frame. Size the gamescope window 16:9 (e.g. 2560x1440) and let
+  the panel show bars at the sides; a 21:9 window double-letters the image.
 - The title can crash in the first minutes after a start (in its own code); start it again.
 - Ray tracing is about three times slower.
 - Frame generation costs about 11 ms of each real frame at 1440p.

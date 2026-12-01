@@ -40,9 +40,25 @@ profile, ray tracing off, free roam, the median of 5-second windows:
 
 The first two lines are 3 runs each. The other lines are single runs, and the scenes differed.
 
+On a second PC (Ryzen 9 9950X3D, 64 GB, Radeon RX 7900 XTX with resizable BAR,
+Arch-based Linux, Wine 11.23), Series X profile, ray tracing off, 2560x1440,
+FSR 4 Quality + frame generation. These are field observations from play
+(MangoHud and the frame-generation telemetry), not 5-second-window medians:
+
+| | frame time | frames per second |
+|---|---|---|
+| Valhalla-xmem (upstream merge), free roam | ~16.7 ms shown | ~60 shown, ~30 real |
+| Valhalla-xmem (upstream merge), cutscene | 12.6 ms shown | ~79 shown, ~40 real |
+
+The frame-generation telemetry reported 300 presents per 5-second window with
+every presented frame generated, so the shown rate is exactly twice the real
+one. The card ran 90-100% during play with 21-23 GB of its 24 GB in the
+unified pool. RDNA 3 (gfx1100) works, FSR 4.1.1 included. The lazy-L2
+writeback patch is inert on this card; see the field-report issue and PR #6.
+
 ## Requirements
 
-- **An AMD graphics card** (tested: RDNA 4) **with resizable BAR on**. Without it the runtime stops at start.
+- **An AMD graphics card** (tested: RDNA 3, RDNA 4) **with resizable BAR on**. Without it the runtime stops at start.
   NVIDIA and Intel cards do not work: the memory mapping is a RADV patch.
 - **Linux with Wine 11.23 or newer** (`/usr/bin/wine`). Proton also works (`WINE_BIN`/`WINESERVER_BIN`/`PREFIX`).
 - **32 GB of RAM** or more.

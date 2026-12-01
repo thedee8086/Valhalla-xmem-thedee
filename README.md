@@ -44,7 +44,7 @@ twice the real one. The card ran 90-100% during play with 21-23 GB of its
 lazy-L2 writeback patch is inert on this card; see the field-report issue
 and PR #6.
 
-Video (free roam with the stats overlay): VIDEO_LINK_TBD
+Video (free roam with the stats overlay): https://www.redgifs.com/watch/pleasanteasyhornet
 
 The upstream repository carries separate measurements from an RX 9070 XT
 (RDNA 4); this fork reports only what was measured on RDNA 3.

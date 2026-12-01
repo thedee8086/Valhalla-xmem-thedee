@@ -27,34 +27,27 @@ Valhalla fork, and FSR 4 under plain Wine.
 
 ## Measured
 
-On one PC (Ryzen 5 7500F, 32 GB, Radeon RX 9070 XT with resizable BAR, Arch-based Linux, Wine 11.23), Series X
-profile, ray tracing off, free roam, the median of 5-second windows:
-
-| | frame time | frames per second |
-|---|---|---|
-| Valhalla (copying, 2560x1440, FSR 4 Quality) | 67.3 ms | ~15 |
-| Valhalla-xmem, 2560x1440, no upscaler | 25.9 ms | ~39 |
-| Valhalla-xmem, 2560x1440, FSR 4 Quality | 26.1 ms | ~38 |
-| Valhalla-xmem, 2560x1440, FSR 4 Quality + frame generation | 37.5 ms real | ~27 real, ~53 shown |
-| Valhalla-xmem, 2560x1440, ray tracing on | 97.1 ms | ~10 |
-
-The first two lines are 3 runs each. The other lines are single runs, and the scenes differed.
-
-On a second PC (Ryzen 9 9950X3D, 64 GB, Radeon RX 7900 XTX with resizable BAR,
+On one PC (Ryzen 9 9950X3D, 64 GB, Radeon RX 7900 XTX with resizable BAR,
 Arch-based Linux, Wine 11.23), Series X profile, ray tracing off, 2560x1440,
-FSR 4 Quality + frame generation. These are field observations from play
-(MangoHud and the frame-generation telemetry), not 5-second-window medians:
+FSR 4 Quality + frame generation:
 
 | | frame time | frames per second |
 |---|---|---|
 | Valhalla-xmem (upstream merge), free roam | ~16.7 ms shown | ~60 shown, ~30 real |
 | Valhalla-xmem (upstream merge), cutscene | 12.6 ms shown | ~79 shown, ~40 real |
 
-The frame-generation telemetry reported 300 presents per 5-second window with
-every presented frame generated, so the shown rate is exactly twice the real
-one. The card ran 90-100% during play with 21-23 GB of its 24 GB in the
-unified pool. RDNA 3 (gfx1100) works, FSR 4.1.1 included. The lazy-L2
-writeback patch is inert on this card; see the field-report issue and PR #6.
+Field observations from play (MangoHud and the frame-generation telemetry),
+not 5-second-window medians. The telemetry reported 300 presents per 5-second
+window with every presented frame generated, so the shown rate is exactly
+twice the real one. The card ran 90-100% during play with 21-23 GB of its
+24 GB in the unified pool. RDNA 3 (gfx1100) works, FSR 4.1.1 included. The
+lazy-L2 writeback patch is inert on this card; see the field-report issue
+and PR #6.
+
+Video (free roam with the stats overlay): VIDEO_LINK_TBD
+
+The upstream repository carries separate measurements from an RX 9070 XT
+(RDNA 4); this fork reports only what was measured on RDNA 3.
 
 ## Requirements
 

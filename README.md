@@ -49,6 +49,17 @@ Video (free roam with the stats overlay): https://www.redgifs.com/watch/pleasant
 The upstream repository carries separate measurements from an RX 9070 XT
 (RDNA 4); this fork reports only what was measured on RDNA 3.
 
+## Differences from upstream
+
+- Branch `pr/lazy-l2-gate`: the lazy-L2 writeback gate fix, filed upstream as
+  a pull request. Inert on RDNA 3 as shipped; see the field-report issue.
+- The frame-generation UI-composition experiment described in upstream issue
+  #9: register the title's UI layer without claiming internal UI
+  double buffering. HUD and subtitle text stay clean under frame generation;
+  scene-drawn narrative cards are unaffected by it.
+
+Everything else is upstream as-is.
+
 ## Requirements
 
 - **An AMD graphics card** (tested: RDNA 3, RDNA 4) **with resizable BAR on**. Without it the runtime stops at start.

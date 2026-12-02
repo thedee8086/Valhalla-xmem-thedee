@@ -58,8 +58,40 @@ Video (free roam with the stats overlay): https://www.redgifs.com/watch/pleasant
 The upstream repository carries separate measurements from an RX 9070 XT
 (RDNA 4); this fork reports only what was measured on RDNA 3.
 
+## Where the frame goes
+
+A base frame at the title's 30 Hz limiter is 33.3 ms of wall time. On a desktop
+card with headroom (RX 7900 XTX, Ryzen 9 9950X3D, 1440p, ray tracing off) the
+GPU does only about 7-8 ms of real work inside each of those frames: the card
+is starved, not saturated. The rest of the frame is the title's own thread —
+building and handing frame lists to the runtime, and waiting at the runtime's
+in-flight cap while it does.
+
+- The runtime holds at most `VICTORY_LATE_MOST` (default 256) late frame lists
+  at once; past that the title thread waits. Where the title submits faster
+  than the GPU drains, raising the cap removes the stall — upstream reports
+  the title-thread wait falling from 7.1 ms to 0.0 ms at 1024 on one machine.
+  Do not raise it blindly: a frame whose lists are all held at once can run
+  the descriptor slots out, and the runtime stops with an explicit error.
+  Test 512, then 1024. Measured on this fork's `t27` branch (RX 7900 XTX,
+  1440p, one warm run per setting, 34 windows): 256 -> 512 -> 1024 gave p99
+  41.4 -> 38.8 -> 35.6 ms, worst 5-second window 402 -> 146 -> 139 ms, pacing
+  alternations 7 -> 4 -> 3; 1024 ran clean.
+- `VICTORY_PIN_TITLE=1` keeps the title's threads on one CPU cluster (on an
+  X3D chip: the one with the big cache).
+- The workload is shader-variant bound (about four dispatches per distinct
+  pipeline per frame), so title settings — shadow cascades, crowd density,
+  draw distance — move the frame about 1:1, and frame generation is what makes
+  the 30 Hz base feel smooth.
+
+Both switches live on branch `t27` (see *Differences from upstream*).
+
 ## Differences from upstream
 
+- Branch `t27`: upstream `main` (crates/apps) on this fork's base, plus two
+  tuning switches — `VICTORY_LATE_MOST` (the in-flight frame-list cap, see
+  *Where the frame goes*) and `VICTORY_PIN_TITLE` (title threads pinned to one
+  CPU cluster).
 - Branch `pr/lazy-l2-gate`: the lazy-L2 writeback gate fix, filed upstream as
   a pull request. Inert on RDNA 3 as shipped; see the field-report issue.
 - The frame-generation UI-composition experiment described in upstream issue
@@ -124,6 +156,8 @@ into `VALHALLA_HOME/dlls/`:
 | `VICTORY_PANEL=1` | stats panel (F3 shows and hides it) |
 | `VICTORY_MOUSE_SENS=1.0` | mouse sensitivity (1.0: 0.065° a pixel) |
 | `CONSOLE=series-s` | Series S profile |
+| `VICTORY_LATE_MOST=512` | in-flight frame-list cap (default 256) — raise it if the title thread stalls at the hand-off; branch `t27` |
+| `VICTORY_PIN_TITLE=1` | keep the title's threads on one CPU cluster (the V-Cache one on X3D chips); branch `t27` |
 
 Building the drivers with `-Dc_args=-O3 -march=native` (mesa and vkd3d-proton,
 local builds only) is what removes the pacing alternations above.

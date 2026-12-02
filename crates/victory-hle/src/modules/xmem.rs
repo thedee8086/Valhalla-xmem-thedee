@@ -208,7 +208,7 @@ pub(crate) extern "system" fn XMemVirtualAlloc(
             .insert(at as usize, size);
     }
     let size = asked_size;
-    // (the tested title asks for its 32-bit heap with kind 0x42000,
+    // (Grand Theft Auto VI asks for its 32-bit heap with kind 0x42000,
     // without the 64 KiB page bits: not `placeholder` above, though the host
     // makes a placeholder of it all the same.)
     if !at.is_null() && constrained && kind & MEM_COMMIT == 0 && flags & ADDRESS_32BIT != 0 {
@@ -237,7 +237,7 @@ fn combined_at(at: usize) -> bool {
 }
 
 fn back(at: usize, size: usize, combined: bool) {
-    let Some((id, _)) = victory_gpu::um::pool(size as u64, combined) else {
+    let Some((id, _)) = victory_gpu::um::pool(size as u64, combined, combined) else {
         tracing::warn!(
             at = format_args!("{at:#x}"),
             size,
@@ -638,7 +638,7 @@ pub(crate) extern "system" fn XMemAllocatePhysicalPages(
     let Some(size) = n.checked_mul(PAGE).filter(|&s| s > 0) else {
         return 0;
     };
-    let Some((id, window)) = victory_gpu::um::pool(size as u64, false) else {
+    let Some((id, window)) = victory_gpu::um::pool(size as u64, false, true) else {
         victory_gpu::um::refuse();
         tracing::warn!(
             mb = size >> 20,
@@ -809,6 +809,10 @@ pub(crate) struct PageWindow {
 }
 
 impl PageWindow {
+    pub(crate) fn on_card(&self) -> bool {
+        victory_gpu::um::window_on_card(self.at, self.len)
+    }
+
     pub(crate) fn bytes(&mut self) -> &mut [u8] {
         // SAFETY: bytes of the pool's view, which the section holds, ours
         // alone as far as the runtime goes (other views alias them, as the
@@ -962,7 +966,7 @@ pub(crate) fn lift_thread() {
 }
 
 /// The title's reservations of 64 KiB pages for 32-bit graphics memory:
-/// base and bytes (one, of 185 MB, in the tested title).
+/// base and bytes (one, of 185 MB, in Grand Theft Auto VI).
 static LOW_RESERVATIONS: Mutex<Vec<(usize, usize)>> = Mutex::new(Vec::new());
 
 /// Maps `n` pages at `address`, in place of what is mapped there; null

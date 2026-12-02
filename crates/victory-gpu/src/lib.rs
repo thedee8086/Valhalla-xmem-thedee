@@ -27,7 +27,7 @@ pub mod console;
 #[cfg(all(windows, feature = "diagnostics"))]
 mod copystat;
 #[cfg(windows)]
-mod cores;
+pub mod cores;
 pub(crate) mod descriptor;
 pub mod device;
 #[cfg(windows)]
@@ -39,10 +39,7 @@ pub mod external;
 mod faultbook;
 pub(crate) mod fence;
 pub mod frame;
-// Ported from Valhalla (30.11.2026): only the analytical frame generation is wired in;
-// the separate UI layer and the camera of mode 4 (draw.rs hooks in Valhalla) are not.
-#[cfg(feature = "diagnostics")]
-#[allow(dead_code)]
+#[cfg(windows)]
 mod framegen;
 #[cfg(all(windows, feature = "diagnostics"))]
 mod gpuvm;
@@ -63,7 +60,11 @@ mod material_demand;
 mod memory;
 pub mod object;
 #[cfg(windows)]
+mod pillarbox;
+#[cfg(windows)]
 pub mod pipeline;
+#[cfg(windows)]
+mod card_pool;
 #[cfg(windows)]
 mod pool;
 #[cfg(all(windows, feature = "diagnostics"))]
@@ -84,6 +85,8 @@ pub(crate) mod query;
 pub(crate) mod queue;
 #[cfg(all(windows, feature = "diagnostics"))]
 pub mod replay;
+#[cfg(windows)]
+mod pull;
 #[cfg(windows)]
 mod residency;
 pub mod resource;
@@ -126,6 +129,9 @@ pub mod um;
 
 #[cfg(windows)]
 pub use host::on_failure;
+/// `victory node-probe` (see `host::node_test`).
+#[cfg(windows)]
+pub use host::node_test::standalone as node_probe;
 
 /// What the frame is at (`copystat::phase`), for the sampling profiler.
 #[cfg(all(windows, feature = "diagnostics"))]

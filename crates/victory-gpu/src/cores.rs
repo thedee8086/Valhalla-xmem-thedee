@@ -186,7 +186,7 @@ fn fast_sets(sets: &[(u32, u8, u8)]) -> Vec<u32> {
 /// submit thread was found on a slow one in 1,529 looks of 24,021. (A
 /// selection of processors is a preference the scheduler keeps unless nothing
 /// of it is free.) The title's threads are not asked for.
-pub(crate) fn keep_on_fast_cores(what: &str) {
+pub fn keep_on_fast_cores(what: &str) {
     use windows_sys::Win32::System::Threading::{
         GetCurrentThreadId, OpenThread, SetThreadSelectedCpuSets, THREAD_SET_LIMITED_INFORMATION,
     };

@@ -1,6 +1,6 @@
 //! Research (native keyboard): give the title's keyboard events a listener.
 //!
-//! Each input device of the title's engine broadcasts its events (`{source = code << 8 |
+//! Each RAGE input device broadcasts its events (`{source = code << 8 |
 //! device, type 7 pressed / 11 released / 3 axis, 0, value}`) to the
 //! subscribers on a list at device+8: nodes `{object, handler, next}`,
 //! null-terminated. The title subscribes one handler (an event buffer at
@@ -64,6 +64,16 @@ unsafe extern "system" fn relay(me: *mut c_void, event: *const Event) {
         if n <= 64 || n.is_power_of_two() {
             tracing::info!(target: "keyboard_events", n, source = format_args!("{:#x}", e.source), key = format_args!("{:#x}", e.source >> 8), kind = e.kind, value = e.value, "keyboard event (not forwarded)");
         }
+        return;
+    }
+    // The settings menu is open: the title gets no keys. Keys held when it
+    // opened are let go once.
+    static MENU_WAS_OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    let menu_open = victory_core::menu::is_open();
+    if MENU_WAS_OPEN.swap(menu_open, Ordering::Relaxed) != menu_open && menu_open {
+        release_all_held();
+    }
+    if menu_open {
         return;
     }
     // SAFETY: on the title's thread, with the title's handler and object.
@@ -580,7 +590,7 @@ fn parse_key_actions(spec: &str) -> Vec<KeyEntry> {
         .collect()
 }
 
-/// The engine's name hash (Jenkins one-at-a-time, lower case): the actions' ids.
+/// RAGE's name hash (Jenkins one-at-a-time, lower case): the actions' ids.
 const fn joaat(name: &str) -> u32 {
     let bytes = name.as_bytes();
     let mut h: u32 = 0;

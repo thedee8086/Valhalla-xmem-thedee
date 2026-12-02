@@ -283,6 +283,15 @@ unsafe extern "system" fn on_thread(_: *mut c_void, reason: u32, _: *mut c_void)
     if let Some(saved) = saved {
         saved.restore();
     }
+    if reason == DLL_THREAD_ATTACH && pin_title_threads() && !started_by_rust() {
+        victory_gpu::cores::keep_on_fast_cores("victory-title");
+    }
+}
+
+/// `VICTORY_PIN_TITLE=1`: keep the title's threads on the fast cores too.
+fn pin_title_threads() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("VICTORY_PIN_TITLE").is_ok_and(|v| v == "1"))
 }
 
 /// Our own image's static TLS block on this thread (Rust's std keeps its

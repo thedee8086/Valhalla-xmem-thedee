@@ -53,8 +53,6 @@ construction — the title's limiter caps them — so the signal is in the tails
 The lazy-L2 gate makes no difference to it (see PR #6's numbers: within noise
 in capped free roam).
 
-Video (free roam with the stats overlay): https://www.redgifs.com/watch/pleasanteasyhornet
-
 The upstream repository carries separate measurements from an RX 9070 XT
 (RDNA 4); this fork reports only what was measured on RDNA 3.
 
